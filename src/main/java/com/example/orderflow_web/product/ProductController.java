@@ -1,7 +1,5 @@
 package com.example.orderflow_web.product;
 
-import java.math.BigDecimal;
-
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,6 +13,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.example.orderflow_web.error.ResourceConflictException;
+import com.example.orderflow_web.error.ResourceNotFoundException;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class ProductController {
@@ -30,7 +33,8 @@ public class ProductController {
             @RequestParam(defaultValue = "5") int size) {
 
         if (page < 0 || size < 1 || size > 100) {
-            return ResponseEntity.badRequest().build();
+            throw new IllegalArgumentException(
+                    "Номер страницы должен быть не меньше 0, размер — от 1 до 100");
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
@@ -40,11 +44,11 @@ public class ProductController {
 
     @PostMapping("/products")
     public ResponseEntity<Product> createProduct(
-            @RequestBody CreateProductRequest request) {
+            @Valid @RequestBody CreateProductRequest request) {
         Product product = new Product(request.getName(), request.getAmount(), request.getId(), request.getPrice());
         boolean added = catalogService.addProduct(product);
         if (added == false) {
-            return ResponseEntity.status(409).build();
+            throw new ResourceConflictException("Товар с таким id уже существует");
         } else {
             return ResponseEntity.status(201).body(product);
         }
@@ -55,7 +59,7 @@ public class ProductController {
         Product product = catalogService.findById(id);
 
         if (product == null) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("Товар не найден");
         } else {
             return ResponseEntity.ok(product);
         }
@@ -67,23 +71,19 @@ public class ProductController {
         if (deleted) {
             return ResponseEntity.status(204).build();
         } else {
-            return ResponseEntity.status(404).build();
+            throw new ResourceNotFoundException("Товар не найден");
         }
     }
 
     @PutMapping("/products/{id}")
     public ResponseEntity<Void> updateProduct(
             @PathVariable long id,
-            @RequestBody UpdateProductRequest request) {
-        if (request.getPrice() == null
-                || request.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody UpdateProductRequest request) {
         boolean changed = catalogService.changePrice(id, request.getPrice());
         if (changed) {
             return ResponseEntity.status(204).build();
         } else {
-            return ResponseEntity.status(404).build();
+            throw new ResourceNotFoundException("Товар не найден");
         }
     }
 }

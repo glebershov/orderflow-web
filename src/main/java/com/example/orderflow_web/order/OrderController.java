@@ -3,12 +3,15 @@ package com.example.orderflow_web.order;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.example.orderflow_web.error.ResourceNotFoundException;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class OrderController {
@@ -20,7 +23,7 @@ public class OrderController {
 
     @PostMapping("/orders")
     public ResponseEntity<Order> createOrder(
-            @RequestBody CreateOrderRequest request) {
+            @Valid @RequestBody CreateOrderRequest request) {
         Order order = orderService.createOrder(request);
         return ResponseEntity.status(201).body(order);
     }
@@ -31,7 +34,7 @@ public class OrderController {
         OrderResponse response = orderService.getOrder(id);
 
         if (response == null) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("Заказ не найден");
         }
 
         return ResponseEntity.ok(response);
@@ -42,9 +45,4 @@ public class OrderController {
         return orderService.getProductNames(id);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleInvalidOrder(
-            IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
-    }
 }

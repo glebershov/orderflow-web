@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.orderflow_web.error.ResourceNotFoundException;
 import com.example.orderflow_web.product.Product;
 import com.example.orderflow_web.product.ProductRepository;
 
@@ -34,7 +35,7 @@ public class OrderService {
         for (CreateOrderItemRequest itemRequest : request.getItems()) {
             Product product = productRepository
                     .findById(itemRequest.getProductId())
-                    .orElseThrow(() -> new IllegalArgumentException("Товар не найден"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Товар не найден"));
             OrderItem orderItem = new OrderItem(
                     order,
                     product,
