@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +28,15 @@ public class OrderService {
     }
 
     @Transactional
-    public Order createOrder(CreateOrderRequest request) {
+    public Order createOrder(CreateOrderRequest request, String ownerUsername) {
+        if (ownerUsername == null || ownerUsername.isBlank()) {
+            throw new IllegalArgumentException("Владелец заказа обязателен");
+        }
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("Заказ должен содержать позиции");
         }
 
-        Order order = orderRepository.save(new Order());
+        Order order = orderRepository.save(new Order(ownerUsername));
 
         for (CreateOrderItemRequest itemRequest : request.getItems()) {
             Product product = productRepository
@@ -52,11 +58,21 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse getOrder(long id) {
-        Order order = findById(id);
-        if (order == null) {
-            return null;
+    public Page<Order> getOrders(Authentication authentication, Pageable pageable) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        if (isAdmin) {
+            return orderRepository.findAll(pageable);
         }
+
+        return orderRepository.findByOwnerUsername(
+                authentication.getName(), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getOrder(long id, Authentication authentication) {
+        Order order = findAccessibleOrder(id, authentication);
 
         List<OrderItem> items = orderItemRepository.findByOrderId(id);
         List<OrderItemResponse> responses = new ArrayList<>();
@@ -71,7 +87,8 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<String> getProductNames(long orderId) {
+    public List<String> getProductNames(long orderId, Authentication authentication) {
+        findAccessibleOrder(orderId, authentication);
         List<OrderItem> items = orderItemRepository.findWithProductsByOrderId(orderId);
         List<String> names = new ArrayList<>();
 
@@ -80,6 +97,19 @@ public class OrderService {
         }
 
         return names;
+    }
+
+    private Order findAccessibleOrder(long id, Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        if (isAdmin) {
+            return orderRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Заказ не найден"));
+        }
+
+        return orderRepository.findByIdAndOwnerUsername(id, authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Заказ не найден"));
     }
 
     private OrderItemResponse toItemResponse(OrderItem item) {
