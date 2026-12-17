@@ -1,0 +1,33 @@
+name: orderflow-compose
+
+services:
+  app:
+    image: orderflow:v1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/orderflow_web
+      ORDERFLOW_DB_PASSWORD: ${ORDERFLOW_DB_PASSWORD:?Задай ORDERFLOW_DB_PASSWORD}
+      ORDERFLOW_USER1_PASSWORD: ${ORDERFLOW_USER1_PASSWORD:?Задай ORDERFLOW_USER1_PASSWORD}
+      ORDERFLOW_USER2_PASSWORD: ${ORDERFLOW_USER2_PASSWORD:?Задай ORDERFLOW_USER2_PASSWORD}
+      ORDERFLOW_ADMIN_PASSWORD: ${ORDERFLOW_ADMIN_PASSWORD:?Задай ORDERFLOW_ADMIN_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: orderflow_web
+      POSTGRES_USER: orderflow
+      POSTGRES_PASSWORD: ${ORDERFLOW_DB_PASSWORD:?Задай ORDERFLOW_DB_PASSWORD}
+    volumes:
+      - compose-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orderflow -d orderflow_web"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  compose-pgdata:
