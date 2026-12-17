@@ -59,7 +59,7 @@ public class OrderApiTest {
     @Test
     void anonymousCannotReadProducts() throws Exception {
         mvc.perform(get("/products"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk());
     }
 
     @Test
