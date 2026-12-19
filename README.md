@@ -196,6 +196,16 @@ Workflow [Java CI](.github/workflows/ci.yml) проверяет push и pull req
 теста дало красный статус, восстановление — зелёный. Команды, отчёты и результаты:
 [автоматическая сборка и тестирование](docs/ci.md).
 
+## Локальный Kubernetes
+
+Для учебной проверки создан кластер kind `orderflow-study` и namespace
+`orderflow-study`. Deployment `hello` запускает nginx; после удаления Pod
+ReplicaSet создаёт замену. HTTP проверен через локальный port-forward.
+OrderFlow и PostgreSQL в Kubernetes пока не развёрнуты.
+
+Установка инструментов, выбор context, туннель в одной вкладке, диагностика
+и результаты ручной проверки: [локальный Kubernetes с kind](docs/kubernetes.md).
+
 ## Структура
 
 ```text
@@ -219,6 +229,7 @@ src/test/java/   тесты
 - [Тестирование API и временная PostgreSQL](docs/testing.md)
 - [Compose и хранение данных](docs/compose.md)
 - [Автоматическая сборка и тестирование](docs/ci.md)
+- [Локальный Kubernetes с kind](docs/kubernetes.md)
 - [Исторический сценарий REST-каталога](docs/http-requests.md)
 
 ## Текущие ограничения
