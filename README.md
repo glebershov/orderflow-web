@@ -198,13 +198,18 @@ Workflow [Java CI](.github/workflows/ci.yml) проверяет push и pull req
 
 ## Локальный Kubernetes
 
-Для учебной проверки создан кластер kind `orderflow-study` и namespace
-`orderflow-study`. Deployment `hello` запускает nginx; после удаления Pod
-ReplicaSet создаёт замену. HTTP проверен через локальный port-forward.
-OrderFlow и PostgreSQL в Kubernetes пока не развёрнуты.
+В kind `orderflow-study`, namespace `orderflow-study`, проверены nginx,
+замена Pod и запуск OrderFlow с отдельной PostgreSQL. API приложения доступен
+с Mac через локальный port-forward на 8082; создание и чтение заказа проверены.
+БД использует временный `emptyDir`: данные удаляются вместе с Pod БД.
+Существующие Docker/Compose базы и volumes независимы от неё.
 
-Установка инструментов, выбор context, туннель в одной вкладке, диагностика
-и результаты ручной проверки: [локальный Kubernetes с kind](docs/kubernetes.md).
+- [Подготовка kind и практика nginx](docs/kubernetes.md).
+- [Развёртывание OrderFlow, Secret, временная БД и проверка API](docs/kubernetes-deployment.md).
+
+Манифесты: `k8s/app.yaml` и `k8s/db-ephemeral.yaml`.
+Локальные пароли — в исключённом из Git `.env.k8s.local`; порядок запуска
+приведён в инструкции. Не применяй все файлы каталога автоматически по памяти.
 
 ## Структура
 
@@ -230,6 +235,7 @@ src/test/java/   тесты
 - [Compose и хранение данных](docs/compose.md)
 - [Автоматическая сборка и тестирование](docs/ci.md)
 - [Локальный Kubernetes с kind](docs/kubernetes.md)
+- [OrderFlow в Kubernetes](docs/kubernetes-deployment.md)
 - [Исторический сценарий REST-каталога](docs/http-requests.md)
 
 ## Текущие ограничения

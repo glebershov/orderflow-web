@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow
+  namespace: orderflow-study
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orderflow
+  template:
+    metadata:
+      labels:
+        app: orderflow
+    spec:
+      containers:
+        - name: app
+          image: orderflow:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://db:5432/orderflow_web
+            - name: SPRING_DATASOURCE_USERNAME
+              value: orderflow
+          envFrom:
+            - secretRef:
+                name: orderflow-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orderflow
+  namespace: orderflow-study
+spec:
+  type: ClusterIP
+  selector:
+    app: orderflow
+  ports:
+    - port: 8080
+      targetPort: 8080
