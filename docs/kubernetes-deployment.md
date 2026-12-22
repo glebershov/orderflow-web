@@ -5,6 +5,12 @@
 Подготовка кластера и первые проверки nginx:
 [локальный Kubernetes с kind](kubernetes.md).
 
+**Эта инструкция описывает первоначальный запуск с временной БД.** Текущий
+стенд уже переведён на PVC и ConfigMap: [настройки и сохранность данных](kubernetes-storage.md).
+После перехода на PVC не применяй старый `db-ephemeral.yaml` повторно:
+он вернёт volume на emptyDir. Для существующего стенда сначала следуй
+разделу повторного применения в новой инструкции.
+
 ## Что запускается и где находятся данные
 
 | Объект | Назначение |
@@ -21,7 +27,8 @@
 namespace или кластера может привести к потере этих данных.
 `Recreate` при изменении шаблона Deployment также создаёт замену Pod.
 Применение неизменённого манифеста само по себе не означает обязательной замены.
-Используем только синтетические записи; постоянное хранилище пока не подключено.
+В первоначальной практике использовались только синтетические записи.
+Подключение постоянного хранилища выполнено отдельно и описано по ссылке выше.
 
 Существующие Docker-контейнер `orderflow-db`, volume `orderflow-pgdata` и окружение
 Compose с `orderflow-compose_compose-pgdata` независимы от этой БД. Старая база
@@ -120,6 +127,7 @@ kubectl --context kind-orderflow-study -n orderflow-study \
 подключения, но не полный контракт приложения и не все учётные данные.
 
 ```zsh
+kubectl --context kind-orderflow-study apply -f k8s/app-config.yaml
 kubectl --context kind-orderflow-study apply -f k8s/app.yaml
 kubectl --context kind-orderflow-study -n orderflow-study \
   rollout status deployment/orderflow --timeout=120s
@@ -132,6 +140,8 @@ kubectl --context kind-orderflow-study -n orderflow-study \
 миграций Flyway. У приложения пока нет readiness/startup/liveness-проб,
 поэтому успешный rollout ещё не доказывает готовность API.
 
+В текущем `app.yaml` обычные настройки приходят из `orderflow-config`,
+пароли — из `orderflow-secrets`. Поэтому ConfigMap создаём до app.
 `SPRING_DATASOURCE_URL` и `SPRING_DATASOURCE_USERNAME` переопределяют настройки
 из `application.properties`. `db` здесь — Kubernetes Service в namespace,
 а не имя Docker-контейнера или сервиса другого окружения.

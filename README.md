@@ -201,13 +201,19 @@ Workflow [Java CI](.github/workflows/ci.yml) проверяет push и pull req
 В kind `orderflow-study`, namespace `orderflow-study`, проверены nginx,
 замена Pod и запуск OrderFlow с отдельной PostgreSQL. API приложения доступен
 с Mac через локальный port-forward на 8082; создание и чтение заказа проверены.
-БД использует временный `emptyDir`: данные удаляются вместе с Pod БД.
+БД переведена с временного `emptyDir` на PVC `orderflow-db-data`.
+Товар сохранился после замены Pod БД; репликация и резервное копирование
+этой проверкой не настраиваются.
 Существующие Docker/Compose базы и volumes независимы от неё.
 
 - [Подготовка kind и практика nginx](docs/kubernetes.md).
-- [Развёртывание OrderFlow, Secret, временная БД и проверка API](docs/kubernetes-deployment.md).
+- [Первоначальное развёртывание OrderFlow и проверка API](docs/kubernetes-deployment.md).
+- [ConfigMap, PVC и сохранность данных](docs/kubernetes-storage.md).
 
-Манифесты: `k8s/app.yaml` и `k8s/db-ephemeral.yaml`.
+Настройки — `k8s/app-config.yaml`; приложение — `k8s/app.yaml`;
+хранилище — `k8s/pvc.yaml` и `k8s/db-pvc-patch.yaml`.
+`k8s/db-ephemeral.yaml` описывает прежний временный этап: после перехода
+на PVC не применяй его повторно.
 Локальные пароли — в исключённом из Git `.env.k8s.local`; порядок запуска
 приведён в инструкции. Не применяй все файлы каталога автоматически по памяти.
 
@@ -236,6 +242,7 @@ src/test/java/   тесты
 - [Автоматическая сборка и тестирование](docs/ci.md)
 - [Локальный Kubernetes с kind](docs/kubernetes.md)
 - [OrderFlow в Kubernetes](docs/kubernetes-deployment.md)
+- [ConfigMap и постоянные данные PostgreSQL](docs/kubernetes-storage.md)
 - [Исторический сценарий REST-каталога](docs/http-requests.md)
 
 ## Текущие ограничения

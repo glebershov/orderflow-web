@@ -19,12 +19,9 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
-          env:
-            - name: SPRING_DATASOURCE_URL
-              value: jdbc:postgresql://db:5432/orderflow_web
-            - name: SPRING_DATASOURCE_USERNAME
-              value: orderflow
           envFrom:
+            - configMapRef:
+                name: orderflow-config
             - secretRef:
                 name: orderflow-secrets
 ---

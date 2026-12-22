@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orderflow-config
+  namespace: orderflow-study
+data:
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://db:5432/orderflow_web"
+  SPRING_DATASOURCE_USERNAME: "orderflow"
+  SPRING_MAIN_BANNER_MODE: "off"
