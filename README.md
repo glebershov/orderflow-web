@@ -209,8 +209,16 @@ Workflow [Java CI](.github/workflows/ci.yml) проверяет push и pull req
 - [Подготовка kind и практика nginx](docs/kubernetes.md).
 - [Первоначальное развёртывание OrderFlow и проверка API](docs/kubernetes-deployment.md).
 - [ConfigMap, PVC и сохранность данных](docs/kubernetes-storage.md).
+- [Пробы, ресурсы, реплики и откат](docs/kubernetes-probes.md).
+
+Проверены Actuator, startup/readiness/liveness, ограничения CPU и памяти,
+две реплики приложения, обновление и откат образа, диагностика ошибки скачивания.
+Итог стенда — две готовые реплики `orderflow:v3`. Две реплики на одном узле
+не защищают от отказа узла. Проверки здоровья доступны без пароля; бизнес-API
+остаётся защищённым. Для проверки Actuator использовали локальный порт 8083.
 
 Настройки — `k8s/app-config.yaml`; приложение — `k8s/app.yaml`;
+пробы и ресурсы — отдельный `k8s/app-probes-patch.yaml`;
 хранилище — `k8s/pvc.yaml` и `k8s/db-pvc-patch.yaml`.
 `k8s/db-ephemeral.yaml` описывает прежний временный этап: после перехода
 на PVC не применяй его повторно.
@@ -243,6 +251,7 @@ src/test/java/   тесты
 - [Локальный Kubernetes с kind](docs/kubernetes.md)
 - [OrderFlow в Kubernetes](docs/kubernetes-deployment.md)
 - [ConfigMap и постоянные данные PostgreSQL](docs/kubernetes-storage.md)
+- [Пробы, ресурсы, реплики и откат](docs/kubernetes-probes.md)
 - [Исторический сценарий REST-каталога](docs/http-requests.md)
 
 ## Текущие ограничения

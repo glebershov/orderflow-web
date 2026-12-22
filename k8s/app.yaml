@@ -4,7 +4,7 @@ metadata:
   name: orderflow
   namespace: orderflow-study
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: orderflow
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: orderflow:v1
+          image: orderflow:v3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
