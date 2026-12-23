@@ -252,7 +252,17 @@ src/test/java/   тесты
 - [OrderFlow в Kubernetes](docs/kubernetes-deployment.md)
 - [ConfigMap и постоянные данные PostgreSQL](docs/kubernetes-storage.md)
 - [Пробы, ресурсы, реплики и откат](docs/kubernetes-probes.md)
+- [Границы сервисов и безопасные повторы](docs/service-boundaries-and-retries.md)
 - [Исторический сценарий REST-каталога](docs/http-requests.md)
+
+## Архитектурные решения
+
+OrderFlow остаётся единым приложением с разделением ответственности за товары
+и заказы. Возможные границы Catalog, Orders и Payments, поведение при потере
+ответа, ключи идемпотентности и outbox разобраны в
+[архитектурной заметке](docs/service-boundaries-and-retries.md).
+Это разбор дальнейшего развития: идемпотентность, outbox и платежи пока
+не реализованы; повтор POST создания заказа может создать дубликат.
 
 ## Текущие ограничения
 
